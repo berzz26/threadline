@@ -5,7 +5,7 @@ import { handleMcpMessage } from "./mcp";
 
 const available = scanMaps();
 if (!available.size) {
-  console.error("threadline MCP: no baked maps found under data/build/. Run `make bake` first.");
+  console.error("threadLine MCP: no baked maps found under data/build/. Run `make bake` first.");
   process.exit(1);
 }
 
@@ -17,7 +17,7 @@ const mapName = process.env.PAPERS_MAP && available.has(process.env.PAPERS_MAP)
 
 const target = available.get(mapName)!;
 const corpus = await openCorpus(mapName, target.dir, true);
-console.error(`threadline MCP stdio ready (${corpus.N.toLocaleString()} conversations from "${mapName}")`);
+console.error(`threadLine MCP stdio ready (${corpus.N.toLocaleString()} conversations from "${mapName}")`);
 
 async function processLine(line: string) {
   const trimmed = line.trim();

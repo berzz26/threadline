@@ -4,7 +4,7 @@ PAPERS_MAP ?= chatgpt
 .PHONY: help run web api mcp build bake install typecheck
 
 help:
-	@echo "threadline commands:"
+	@echo "threadLine commands:"
 	@echo "  make run web     Run frontend dev server (Vite HMR)"
 	@echo "  make run api     Run backend server (Atlas UI + /api/chat + /mcp on :$(PORT))"
 	@echo "  make run mcp     Run standalone MCP server over stdio"

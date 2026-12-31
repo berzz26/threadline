@@ -4,7 +4,7 @@ import { cleanMarkdownForLLM, type Corpus } from "./corpus";
 import { executeTool, TOOL_DEFS } from "./tools";
 
 export const MCP_PROTOCOL_VERSION = "2025-03-26";
-export const MCP_SERVER_INFO = { name: "threadline", version: "1.0.0" };
+export const MCP_SERVER_INFO = { name: "threadLine", version: "1.0.0" };
 const MAX_BODY_BYTES = 64 * 1024;
 const RESOURCE_PREFIX = "threadline://conversations/";
 
@@ -50,7 +50,7 @@ export async function handleMcpMessage(corpus: Corpus, msg: JsonRpcRequest): Pro
       },
       serverInfo: MCP_SERVER_INFO,
       instructions:
-        "threadline exposes the user's exported ChatGPT conversation archive. Use search_conversations or list_topics to discover relevant threads, get_conversation to read cleaned transcripts (paginated), and get_related_conversations to follow semantic context links.",
+        "threadLine exposes the user's exported ChatGPT conversation archive. Use search_conversations or list_topics to discover relevant threads, get_conversation to read cleaned transcripts (paginated), and get_related_conversations to follow semantic context links.",
     });
   }
 

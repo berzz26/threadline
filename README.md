@@ -1,5 +1,4 @@
-
-# threadline
+# threadLine
 
 **A visual WebGL2 map, recall chatbot, and local MCP server for your exported conversations history.**
 
@@ -20,7 +19,7 @@ When you switch from ChatGPT to another AI assistant (like Gemini or Claude), yo
 
 OpenAI's export gives you a static zip file that sits untouched on disk. Keyword-grepping thousands of `.md` files is slow, and pasting giant transcripts into a new chat burns context.
 
-**threadline** fixes that without sending your archive to a third-party SaaS:
+**threadLine** fixes that without sending your archive to a third-party SaaS:
 
 1. **See your memory** — every conversation is placed by time and semantic topic stream, sized by depth (word count), and linked to related earlier/later chats.
 2. **Ask with proof** — a full-screen **Ask** workspace powered by **Gemini (`gemini-3.5-flash-lite`)** with an Explore card grid, `@` conversation references, saved history, live SSE tool tracing, and one-click **Show on map** pinning.
@@ -106,7 +105,7 @@ make typecheck   # Typecheck frontend
 
 ## Connecting AI Models via MCP
 
-**threadline** supports both standard MCP transports using the exact same tool engine.
+**threadLine** supports both standard MCP transports using the exact same tool engine.
 
 ### Option A: Streamable HTTP (`POST /mcp`)
 When `make run api` is running, MCP is live at:
@@ -121,7 +120,7 @@ Add this to your MCP client config (Gemini CLI, Claude Desktop, Cursor, Antigrav
 ```json
 {
   "mcpServers": {
-    "threadline": {
+    "threadLine": {
       "command": "bun",
       "args": ["run", "/absolute/path/to/chatgptMem/apps/server/src/mcp-stdio.ts"],
       "env": {

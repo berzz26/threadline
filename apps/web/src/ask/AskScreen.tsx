@@ -287,7 +287,7 @@ export function AskScreen() {
               <>
                 <div class="ask-title-row">
                   <h1>Ask</h1>
-                  <span class="ask-beta">threadline</span>
+                  <span class="ask-beta">threadLine</span>
                 </div>
                 <div class="ask-tabs" role="tablist">
                   <button

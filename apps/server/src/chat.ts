@@ -71,7 +71,7 @@ function getGeminiApiKey(): string | null {
   }
 }
 
-const BASE_SYSTEM_INSTRUCTION = `You are threadline, a personal memory assistant grounded strictly in the user's exported ChatGPT conversation archive.
+const BASE_SYSTEM_INSTRUCTION = `You are threadLine, a personal memory assistant grounded strictly in the user's exported ChatGPT conversation archive.
 Your job is to help the user recall decisions, code, debugging fixes, ideas, and context from their past ChatGPT conversations.
 
 Rules:

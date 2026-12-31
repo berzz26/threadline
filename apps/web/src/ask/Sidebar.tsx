@@ -40,7 +40,7 @@ export function Sidebar({
       <aside class={`ask-sidebar${open ? " open" : ""}`} aria-label="Workspace navigation">
         <div class="ask-sb-brand">
           <span class="ask-logo" aria-hidden="true" />
-          <span class="ask-brand-name">threadline</span>
+          <span class="ask-brand-name">threadLine</span>
           <button class="icon-btn ask-sb-close" aria-label="Close sidebar" onClick={onCloseMobile}>
             <Icon name="close" size={14} />
           </button>

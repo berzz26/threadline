@@ -1,4 +1,4 @@
-// localStorage-backed chat history store for threadline Ask workspace.
+// localStorage-backed chat history store for threadLine Ask workspace.
 import type { SavedChat } from "./types";
 
 const STORAGE_KEY = "threadline.chats.v1";

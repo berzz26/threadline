@@ -1,4 +1,4 @@
-// threadline HTTP server: serves the WebGL2 Atlas UI, map tile API,
+// threadLine HTTP server: serves the WebGL2 Atlas UI, map tile API,
 // raw conversation endpoint, MCP Streamable HTTP (/mcp), and Gemini chat (/api/chat).
 import { statSync } from "node:fs";
 import { join, normalize } from "node:path";
@@ -306,6 +306,6 @@ function api(c: Corpus, req: Request, url: URL, path: string): Response {
   });
 }
 
-console.log(`threadline serving ${[...available.keys()].join(", ")} (default: ${DEFAULT}) on http://localhost:${server.port}`);
+console.log(`threadLine serving ${[...available.keys()].join(", ")} (default: ${DEFAULT}) on http://localhost:${server.port}`);
 console.log(`  MCP Streamable HTTP: http://localhost:${server.port}/mcp`);
 console.log(`  Gemini Chat API:     http://localhost:${server.port}/api/chat`);

@@ -120,13 +120,33 @@ function buildSources(corpus: Corpus, readPids: Set<number>, touchedPids: Set<nu
   }));
 }
 
+function buildEdges(corpus: Corpus, sources: ChatSource[]): [number, number][] {
+  if (sources.length < 2) return [];
+  const pidSet = new Set(sources.map((s) => s.pid));
+  const seen = new Set<string>();
+  const edges: [number, number][] = [];
+  for (const s of sources) {
+    const refs = corpus.refs.u32(s.pid, 0, 64);
+    for (let i = 0; i < refs.length; i++) {
+      const target = refs[i];
+      if (target === s.pid || !pidSet.has(target)) continue;
+      const key = `${s.pid}:${target}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        edges.push([s.pid, target]);
+      }
+    }
+  }
+  return edges;
+}
+
 async function runAgent(
   corpus: Corpus,
   apiKey: string,
   body: ChatRequestBody,
   onTrace: (step: TraceStep) => void,
   signal?: AbortSignal,
-): Promise<{ answer: string; trace: TraceStep[]; sources: ChatSource[]; model: string }> {
+): Promise<{ answer: string; trace: TraceStep[]; sources: ChatSource[]; edges: [number, number][]; model: string }> {
   const incoming = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
   const contents: any[] = incoming.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
@@ -271,7 +291,8 @@ async function runAgent(
   }
 
   const sources = buildSources(corpus, readPids, touchedPids);
-  return { answer: finalAnswer, trace, sources, model: GEMINI_MODEL };
+  const edges = buildEdges(corpus, sources);
+  return { answer: finalAnswer, trace, sources, edges, model: GEMINI_MODEL };
 }
 
 export async function handleChatRequest(corpus: Corpus, req: Request): Promise<Response> {
@@ -321,6 +342,7 @@ export async function handleChatRequest(corpus: Corpus, req: Request): Promise<R
           );
           send("answer", { text: out.answer, model: out.model });
           send("sources", out.sources);
+          send("edges", out.edges);
           send("done", { model: out.model, steps: out.trace.length });
         } catch (err) {
           send("error", { error: String((err as Error).message ?? err) });

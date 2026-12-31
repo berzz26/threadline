@@ -580,8 +580,8 @@
   background: color-mix(in srgb, #ee6660 8%, var(--panel-solid));
 }
 .ask-answer-body {
-  padding: 0 2px;
-  max-width: 68ch;
+  width: 100%;
+  padding: 0;
 }
 
 /* ---- Prose markdown typography (IBM Plex Sans, crisp & airy) ---- */

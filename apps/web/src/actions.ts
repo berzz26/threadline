@@ -192,7 +192,7 @@ export function readUrl() {
     edges: h.get("l") !== "0",
     labels: h.get("t") !== "0",
     names: h.get("n") !== "0",
-    view: h.get("view") === "ask" ? ("ask" as const) : ("map" as const),
+    screen: h.get("view") === "ask" ? ("ask" as const) : ("map" as const),
     chat: h.get("chat") || null,
   };
 }

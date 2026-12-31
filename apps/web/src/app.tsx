@@ -551,7 +551,7 @@ export function App() {
           S.showEdges.value = url.edges;
           S.showLabels.value = url.labels;
           S.showNames.value = url.names;
-          if (url.view === "ask") S.appView.value = "ask";
+          if (url.screen === "ask") S.appView.value = "ask";
           if (url.chat) S.activeChatId.value = url.chat;
         }
         const el = (root.current = document.createElement("div"));

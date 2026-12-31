@@ -19,6 +19,8 @@ export function AskScreen() {
   const [chatTitle, setChatTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [liveTrace, setLiveTrace] = useState<TraceStep[]>([]);
+  const [liveSources, setLiveSources] = useState<ChatSource[]>([]);
+  const [liveEdges, setLiveEdges] = useState<[number, number][]>([]);
   const [pinned, setPinned] = useState<PinnedRef[]>([]);
   const [topic, setTopic] = useState("");
   const [yearFrom, setYearFrom] = useState("");
@@ -54,6 +56,8 @@ export function AskScreen() {
     abortRef.current?.abort();
     setBusy(false);
     setLiveTrace([]);
+    setLiveSources([]);
+    setLiveEdges([]);
     setTurns([]);
     setChatTitle(null);
     S.activeChatId.value = null;
@@ -125,6 +129,8 @@ export function AskScreen() {
     setPinned([]);
     setBusy(true);
     setLiveTrace([]);
+    setLiveSources([]);
+    setLiveEdges([]);
 
     const ctl = (abortRef.current = new AbortController());
     const collectedTrace: TraceStep[] = [];
@@ -195,8 +201,10 @@ export function AskScreen() {
               answerModel = String(payload.model ?? answerModel);
             } else if (eventName === "sources") {
               sources = Array.isArray(payload) ? payload : [];
+              setLiveSources([...sources]);
             } else if (eventName === "edges") {
               edges = Array.isArray(payload) ? payload : [];
+              setLiveEdges([...edges]);
             } else if (eventName === "error") {
               throw new Error(String(payload.error ?? "Chat error"));
             }
@@ -232,6 +240,8 @@ export function AskScreen() {
     } finally {
       setBusy(false);
       setLiveTrace([]);
+      setLiveSources([]);
+      setLiveEdges([]);
     }
   };
 
@@ -268,6 +278,8 @@ export function AskScreen() {
                 turns={turns}
                 busy={busy}
                 liveTrace={liveTrace}
+                liveSources={liveSources}
+                liveEdges={liveEdges}
                 onOpenCard={openCard}
                 onAttachCard={(c) => addPinned({ pid: c.pid, title: c.title, area: c.area })}
               />

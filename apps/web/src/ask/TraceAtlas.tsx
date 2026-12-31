@@ -87,6 +87,10 @@ export function TraceAtlas({ sources, edges, trace, live = false, onOpenCard, on
   const [hovered, setHovered] = useState<PlacedNode | null>(null);
   const [replayKey, setReplayKey] = useState(0);
   const [showDetails, setShowDetails] = useState(false);
+  const nodeBirthRef = useRef<Map<number, number>>(new Map());
+  const edgeBirthRef = useRef<Map<string, number>>(new Map());
+  const lastReplayRef = useRef(0);
+  const seenSourcesKey = sources.map((s) => s.pid).join(",");
 
   const theme = themeOf(S.theme.value, S.activeStyle.value);
   const dark = theme.name === "dark";
@@ -270,7 +274,27 @@ export function TraceAtlas({ sources, edges, trace, live = false, onOpenCard, on
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now();
+    const nowInit = performance.now();
+    // On replay, wipe birth timestamps so the full choreography plays again.
+    if (replayKey !== lastReplayRef.current) {
+      lastReplayRef.current = replayKey;
+      nodeBirthRef.current.clear();
+      edgeBirthRef.current.clear();
+    }
+    const nodeBirth = nodeBirthRef.current;
+    const edgeBirth = edgeBirthRef.current;
+    for (const n of layout.nodes) {
+      if (!nodeBirth.has(n.source.pid)) {
+        // Live mode: pop in immediately as discovered. Static/replay: stagger smoothly.
+        nodeBirth.set(n.source.pid, live ? nowInit : nowInit + Math.min(n.order * 65, 700));
+      }
+    }
+    for (const c of layout.curves) {
+      const ek = `${Math.min(c.a.source.pid, c.b.source.pid)}:${Math.max(c.a.source.pid, c.b.source.pid)}`;
+      if (!edgeBirth.has(ek)) {
+        edgeBirth.set(ek, live ? nowInit + 60 : nowInit + c.delay);
+      }
+    }
     let raf = 0;
 
     const hoveredPid = hovered?.source.pid ?? null;
@@ -284,8 +308,6 @@ export function TraceAtlas({ sources, edges, trace, live = false, onOpenCard, on
     }
 
     const drawFrame = (now: number) => {
-      const elapsed = reduced ? 1e6 : now - start;
-
       // Ground
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = theme.surface;
@@ -324,7 +346,9 @@ export function TraceAtlas({ sources, edges, trace, live = false, onOpenCard, on
       if (dark) ctx.globalCompositeOperation = "lighter";
 
       for (const c of layout.curves) {
-        const localMs = elapsed - c.delay;
+        const ek = `${Math.min(c.a.source.pid, c.b.source.pid)}:${Math.max(c.a.source.pid, c.b.source.pid)}`;
+        const bornAt = edgeBirth.get(ek) ?? now;
+        const localMs = reduced ? 1e6 : now - bornAt;
         if (localMs <= 0) continue;
         const wave = (localMs / 1000) * WAVE_SPEED;
         const u = Math.min(wave / c.length, 1);
@@ -366,7 +390,8 @@ export function TraceAtlas({ sources, edges, trace, live = false, onOpenCard, on
       // Draw bubbles (Atlas style: surface gap ring, halo on read bubbles, hollow ring on matched)
       const labelBoxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
       for (const n of layout.nodes) {
-        const appear = smoothstep(0, 1, (elapsed - Math.min(n.order * 55, 650)) / 260);
+        const bornAt = nodeBirth.get(n.source.pid) ?? now;
+        const appear = reduced ? 1 : smoothstep(0, 1, (now - bornAt) / 280);
         if (appear <= 0.01) continue;
 
         const isHover = hoveredPid === n.source.pid;
@@ -446,7 +471,21 @@ export function TraceAtlas({ sources, edges, trace, live = false, onOpenCard, on
         ctx.fillText(text, clampedX, n.y);
       }
 
-      // Live subtle pulsing ring while waiting on Gemini
+      // Keep animating while live OR while any newly arrived curve/node hasn't finished drawing yet.
+      let stillAnimating = false;
+      if (!reduced) {
+        for (const n of layout.nodes) {
+          if (now - (nodeBirth.get(n.source.pid) ?? 0) < 350) { stillAnimating = true; break; }
+        }
+        if (!stillAnimating) {
+          for (const c of layout.curves) {
+            const ek = `${Math.min(c.a.source.pid, c.b.source.pid)}:${Math.max(c.a.source.pid, c.b.source.pid)}`;
+            const finishMs = (c.length / WAVE_SPEED) * 1000 + 320;
+            if (now - (edgeBirth.get(ek) ?? 0) < finishMs) { stillAnimating = true; break; }
+          }
+        }
+      }
+
       if (live && !reduced) {
         const pulse = (Math.sin(now * 0.005) + 1) * 0.5;
         const last = layout.nodes[layout.nodes.length - 1];
@@ -458,14 +497,14 @@ export function TraceAtlas({ sources, edges, trace, live = false, onOpenCard, on
           ctx.stroke();
         }
         raf = requestAnimationFrame(drawFrame);
-      } else if (!reduced && elapsed < layout.totalDuration) {
+      } else if (stillAnimating) {
         raf = requestAnimationFrame(drawFrame);
       }
     };
 
     raf = requestAnimationFrame(drawFrame);
     return () => cancelAnimationFrame(raf);
-  }, [layout, width, theme, dark, hovered, replayKey, live]);
+  }, [layout, width, theme, dark, hovered, replayKey, live, seenSourcesKey]);
 
   const handleMove = (e: MouseEvent) => {
     const canvas = canvasRef.current;

@@ -144,7 +144,7 @@ async function runAgent(
   corpus: Corpus,
   apiKey: string,
   body: ChatRequestBody,
-  onTrace: (step: TraceStep) => void,
+  onProgress: (step: TraceStep, sources: ChatSource[], edges: [number, number][]) => void,
   signal?: AbortSignal,
 ): Promise<{ answer: string; trace: TraceStep[]; sources: ChatSource[]; edges: [number, number][]; model: string }> {
   const incoming = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
@@ -190,7 +190,11 @@ async function runAgent(
         pids: result.pids,
       };
       trace.push(step);
-      onTrace(step);
+      {
+        const curSources = buildSources(corpus, readPids, touchedPids);
+        const curEdges = buildEdges(corpus, curSources);
+        onProgress(step, curSources, curEdges);
+      }
       const d = result.data as any;
       if (d?.content) {
         pinnedBlocks.push(`### Referenced conversation: "${d.title}" (pid:${d.pid}, ${d.date})\n\n${d.content}`);
@@ -273,7 +277,11 @@ async function runAgent(
         pids: result.pids,
       };
       trace.push(step);
-      onTrace(step);
+      {
+        const curSources = buildSources(corpus, readPids, touchedPids);
+        const curEdges = buildEdges(corpus, curSources);
+        onProgress(step, curSources, curEdges);
+      }
 
       responseParts.push({
         functionResponse: {
@@ -337,7 +345,11 @@ export async function handleChatRequest(corpus: Corpus, req: Request): Promise<R
             corpus,
             apiKey,
             body,
-            (step) => send("trace", step),
+            (step, curSources, curEdges) => {
+              send("trace", step);
+              send("sources", curSources);
+              send("edges", curEdges);
+            },
             abortController.signal,
           );
           send("answer", { text: out.answer, model: out.model });

@@ -8,11 +8,13 @@ interface Props {
   turns: ChatTurn[];
   busy: boolean;
   liveTrace: TraceStep[];
+  liveSources: ChatTurn["sources"];
+  liveEdges: [number, number][];
   onOpenCard: (card: CardItem) => void;
   onAttachCard: (card: CardItem) => void;
 }
 
-export function ThreadView({ turns, busy, liveTrace, onOpenCard, onAttachCard }: Props) {
+export function ThreadView({ turns, busy, liveTrace, liveSources, liveEdges, onOpenCard, onAttachCard }: Props) {
   return (
     <div class="ask-thread">
       {turns.map((turn, idx) => {
@@ -80,8 +82,8 @@ export function ThreadView({ turns, busy, liveTrace, onOpenCard, onAttachCard }:
       {busy && (
         <article class="ask-turn-asst">
           <TraceAtlas
-            sources={[]}
-            edges={[]}
+            sources={liveSources ?? []}
+            edges={liveEdges}
             trace={liveTrace}
             live
             onOpenCard={onOpenCard}

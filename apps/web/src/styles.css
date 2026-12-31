@@ -466,7 +466,64 @@ svg { flex: none; }
 }
 .conv-open-btn:hover, .conv-open-btn.on { background: var(--tint); border-color: var(--accent); color: var(--accent-ink); }
 
+/* ---- Gemini recall chatbot & visual trace ---- */
+.pane.pane-tall { bottom: 12px; width: 410px; max-height: none; }
+.chat-panel { display: flex; flex-direction: column; height: 100%; }
+.chat-scroll { flex: 1; min-height: 0; }
+.chat-model-badge {
+  font: 500 10.5px/1 var(--font); color: var(--ink-2);
+  padding: 3px 7px; border-radius: 999px; background: var(--raise); border: 1px solid var(--line);
+}
+.chat-empty { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.chat-starters { display: flex; flex-direction: column; gap: 6px; }
+.chat-starter {
+  text-align: left; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--raise); color: var(--ink);
+  font: 400 12.5px/1.35 var(--font); cursor: pointer;
+}
+.chat-starter:hover { border-color: var(--accent); background: var(--tint); color: var(--accent-ink); }
+.conv-msg.is-error { border-color: #ee6660; }
+.chat-composer {
+  display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 12px;
+  background: var(--panel-solid); border-top: 1px solid var(--line);
+}
+.chat-composer textarea {
+  flex: 1; min-width: 0; min-height: 36px; max-height: 110px; resize: none;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: var(--raise); color: var(--ink); font: 400 13px/1.4 var(--font); outline: none;
+}
+.chat-composer textarea:focus { border-color: var(--accent); }
+.chat-send { height: 36px; padding: 0 14px; flex: none; }
+.trace-block { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.trace-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.trace-toggle, .trace-map-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: none; border: 0; padding: 2px 4px; border-radius: 6px;
+  font: 500 11.5px/1.2 var(--font); color: var(--ink-2); cursor: pointer;
+}
+.trace-toggle:hover, .trace-map-btn:hover { color: var(--accent-ink); background: var(--raise); }
+.trace-map-btn { color: var(--accent-ink); }
+.trace-steps {
+  margin: 0 0 8px; padding: 7px 10px 7px 22px; list-style: decimal;
+  border-radius: 8px; background: var(--panel-solid); border: 1px solid var(--line);
+  font: 400 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-2);
+}
+.trace-step { margin: 2px 0; }
+.trace-tool { color: var(--accent-ink); font-weight: 600; }
+.trace-args { color: var(--ink); }
+.trace-meta { display: block; color: var(--ink-3); font-family: var(--font); font-size: 10.5px; }
+.trace-sources { display: flex; flex-wrap: wrap; gap: 5px; }
+.trace-source {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--panel-solid); color: var(--ink); font: 400 11.5px/1.2 var(--font); cursor: pointer;
+}
+.trace-source:hover { border-color: var(--accent); color: var(--accent-ink); }
+.trace-source-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
+.trace-source-tag { font: 500 10px/1 var(--font); color: var(--ink-3); flex: none; }
+
 @media (max-width: 760px) {
+  .pane.pane-tall { top: auto; bottom: 8px; width: auto; height: 50%; }
   .pane-left { top: 8px; left: 8px; right: 8px; bottom: auto; width: auto; min-width: 0; height: 48%; }
   .about-pop .about { max-height: calc(100dvh - 94px); }
   .pane { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; height: 46%; max-height: none; }

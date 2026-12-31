@@ -7,6 +7,7 @@ import { STYLE_IDS, STYLE_OPTIONS } from "./map/styles";
 import { radius } from "./map/view";
 import { MODES, themeOf, type ColorMode } from "./map/theme";
 import * as S from "./state";
+import { ChatPanel } from "./ui/ChatPanel";
 import { ConversationPanel } from "./ui/ConversationPanel";
 import { Detail } from "./ui/Detail";
 import { Discover } from "./ui/Discover";
@@ -622,8 +623,8 @@ export function App() {
     S.map.value?.setOptions({ mode: S.mode.value, mask: S.mask.value, edges: S.showEdges.value, labels: S.showLabels.value, names: S.showNames.value, flow: S.flow.value });
   }, [S.map.value, S.mode.value, S.mask.value, S.showEdges.value, S.showLabels.value, S.showNames.value, S.flow.value]);
 
-  // One panel at a time floats over the right of the map: a paper, or the lists.
-  const pane = S.selectedPid.value !== null ? "detail" : S.discoverOpen.value ? "discover" : null;
+  // One panel at a time floats over the right of the map: chat, detail, or discover.
+  const pane = S.chatOpen.value ? "chat" : S.selectedPid.value !== null ? "detail" : S.discoverOpen.value ? "discover" : null;
   // picking a paper puts the guide away
   useEffect(() => {
     if (S.selectedPid.value !== null) S.guide.value = "closed";
@@ -744,18 +745,33 @@ export function App() {
               <button
                 class={`pill${S.discoverOpen.value && pane === "discover" ? " on" : ""}`}
                 aria-pressed={pane === "discover"}
-                aria-label="Discover the landmark papers"
+                aria-label="Discover notable conversations"
                 data-tip="Discover"
                 data-tip-pos="bottom"
                 onClick={() => {
-                  // from the guide or a paper, the button brings the lists; from the lists, it puts them away
                   const show = pane !== "discover";
                   S.guide.value = "closed";
+                  S.chatOpen.value = false;
                   S.discoverOpen.value = show;
                   if (show) select(null);
                 }}
               >
                 <Icon name="discover" size={16} />
+              </button>
+              <button
+                class={`pill${pane === "chat" ? " on" : ""}`}
+                aria-pressed={pane === "chat"}
+                aria-label="Ask Gemini about your conversations"
+                data-tip="Ask"
+                data-tip-pos="bottom"
+                onClick={() => {
+                  const show = pane !== "chat";
+                  S.guide.value = "closed";
+                  S.discoverOpen.value = false;
+                  S.chatOpen.value = show;
+                }}
+              >
+                <Icon name="chat" size={15} />
               </button>
               <LensSwitch />
               <span class="topbar-space" />
@@ -774,7 +790,11 @@ export function App() {
         {!ready && <div class="loading">Loading the map…</div>}
         {ready && <Tooltip />}
         {ready && S.openConvPid.value !== null && <ConversationPanel />}
-        {ready && pane && <div class="pane" ref={paneEl}>{pane === "detail" ? <Detail /> : <Discover key={S.meta.value!.name} />}</div>}
+        {ready && pane && (
+          <div class={`pane${pane === "chat" ? " pane-tall" : ""}`} ref={paneEl}>
+            {pane === "chat" ? <ChatPanel /> : pane === "detail" ? <Detail /> : <Discover key={S.meta.value!.name} />}
+          </div>
+        )}
       </main>
     </div>
   );

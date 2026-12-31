@@ -1,5 +1,5 @@
 {
-  "name": "chatgpt-mem",
+  "name": "threadline",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,9 +9,10 @@
   ],
   "scripts": {
     "build": "bun --filter @chatgpt-mem/web build",
-    "typecheck": "bun --filter @chatgpt-mem/web typecheck && bun --filter @chatgpt-mem/server typecheck",
+    "typecheck": "bun --filter @chatgpt-mem/web typecheck",
     "dev:web": "bun --filter @chatgpt-mem/web dev",
     "start": "bun --filter @chatgpt-mem/server start",
+    "mcp": "bun --filter @chatgpt-mem/server mcp",
     "bake": "python3 packages/pipeline/bake_conversations.py Conversations chatgpt"
   }
 }

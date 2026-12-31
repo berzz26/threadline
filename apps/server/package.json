@@ -6,6 +6,7 @@
   "scripts": {
     "start": "bun src/index.ts",
     "dev": "bun --watch src/index.ts",
+    "mcp": "bun src/mcp-stdio.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

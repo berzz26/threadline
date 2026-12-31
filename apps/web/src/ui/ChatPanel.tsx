@@ -126,7 +126,7 @@ export function ChatPanel() {
         <div class="detail-head">
           <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
             <h2 style={{ margin: 0, fontSize: "17px" }}>Ask</h2>
-            <span class="chat-model-badge">gemini-2.5-flash</span>
+            <span class="chat-model-badge">gemini-3.5-flash-lite</span>
           </div>
           <span style={{ display: "flex", gap: "2px" }}>
             {turns.length > 0 && (

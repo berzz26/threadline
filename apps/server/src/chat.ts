@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { ROOT, type Corpus } from "./corpus";
 import { executeTool, TOOL_DEFS } from "./tools";
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const MAX_TOOL_ROUNDS = 6;
 const MAX_BODY_BYTES = 128 * 1024;

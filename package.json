@@ -1,0 +1,17 @@
+{
+  "name": "chatgpt-mem",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "bun --filter @chatgpt-mem/web build",
+    "typecheck": "bun --filter @chatgpt-mem/web typecheck && bun --filter @chatgpt-mem/server typecheck",
+    "dev:web": "bun --filter @chatgpt-mem/web dev",
+    "start": "bun --filter @chatgpt-mem/server start",
+    "bake": "python3 packages/pipeline/bake_conversations.py Conversations chatgpt"
+  }
+}

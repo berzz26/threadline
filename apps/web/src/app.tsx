@@ -665,7 +665,7 @@ export function App() {
   useEffect(() => {
     const m = S.map.value;
     if (!m) return;
-    m.setInsets({ r: 0, b: 0, l: window.innerWidth <= 760 ? 44 : 64 });
+    m.setInsets({ r: 0, b: 18, t: 28, l: window.innerWidth <= 760 ? 44 : 64 });
     if (S.touched.value) return;
     // a frame later, when the map has taken its new size
     const id = requestAnimationFrame(() => !S.touched.value && m.home(true));

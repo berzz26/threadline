@@ -46,7 +46,6 @@ export interface MapEvents {
   input(): void;
 }
 
-const HOME_FROM = 1936;
 const NO_PEEK: PeekSet = { x: [], y: [], c: [], a: [], h: [], r: [], t: [] };
 const DOTS = 2500; // about how many dots a 1600x1000 map shows: see refill()
 const PEEK_SPEED = 0.6; // px per ms at which the links of a hovered or a chosen paper draw themselves out, each along its own length
@@ -599,7 +598,7 @@ export class PapersMap {
     const [x0, x1] = this.homeX(this.lens);
     // nothing floats over the map: only a little air above the newest year and below the oldest
     v.inset = { ...v.inset, t: v.inset.t + this.topAir(), b: v.inset.b + 8 };
-    v.fit(x0, x1, v.yearToWorld(HOME_FROM), v.yearToWorld(this.meta.lastYear + 0.95));
+    v.fit(x0, x1, v.yearToWorld(this.meta.y0), v.yearToWorld(this.meta.lastYear + 0.95));
     this.go(v.snapshot(), animate ? 700 : 0, this.reveal !== null);
   }
 

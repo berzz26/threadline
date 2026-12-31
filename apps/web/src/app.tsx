@@ -7,6 +7,7 @@ import { STYLE_IDS, STYLE_OPTIONS } from "./map/styles";
 import { radius } from "./map/view";
 import { MODES, themeOf, type ColorMode } from "./map/theme";
 import * as S from "./state";
+import { ConversationPanel } from "./ui/ConversationPanel";
 import { Detail } from "./ui/Detail";
 import { Discover } from "./ui/Discover";
 import { Icon } from "./ui/icons";
@@ -580,7 +581,7 @@ export function App() {
             old.release();
           }, 450);
         }
-        document.title = `A map of ${meta.label.toLowerCase()} research`;
+        document.title = meta.label;
         if (first) api.maps().then((r) => (S.maps.value = r.maps)).catch(() => {});
         S.map.value = m;
         m.setPeekLoader((pid) => api.peek(pid));
@@ -772,6 +773,7 @@ export function App() {
         <div class="map-host" ref={host} />
         {!ready && <div class="loading">Loading the map…</div>}
         {ready && <Tooltip />}
+        {ready && S.openConvPid.value !== null && <ConversationPanel />}
         {ready && pane && <div class="pane" ref={paneEl}>{pane === "detail" ? <Detail /> : <Discover key={S.meta.value!.name} />}</div>}
       </main>
     </div>

@@ -88,6 +88,7 @@ const PATHS: Record<string, JSX.Element> = {
   table: <path d="M2.500 3.500h11v9h-11zM2.500 6.500h11M6.500 6.500v6" />,
   chart: <path d="M3.500 13V8.500M8 13V3M12.500 13V6.500" />,
   out: <path d="M6.500 3.500h-3v9h9v-3M9.500 3.500h3v3M12.500 3.500L7.500 8.500" />,
+  copy: <path d="M5.500 5.500h7v8h-7zM3.500 10.500V3.500h7" />,
 };
 
 export function Icon({ name, size = 16, weight = 1.5 }: { name: keyof typeof PATHS | string; size?: number; weight?: number }) {

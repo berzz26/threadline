@@ -18,12 +18,14 @@ export async function select(pid: number | null, opts: { fly?: boolean } = {}) {
   pending?.abort();
   if (pid === null) {
     S.selectedPid.value = null;
+    S.openConvPid.value = null;
     S.detail.value = null;
     S.detailLoading.value = false;
     m?.setSelection(null);
     syncUrl();
     return;
   }
+  if (S.openConvPid.value !== null) S.openConvPid.value = pid;
   S.selectedPid.value = pid;
   S.touched.value = true;
   S.detailLoading.value = true;

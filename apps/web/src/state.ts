@@ -30,6 +30,7 @@ export const showNames = signal(true);
 
 export const hover = signal<Hit | null>(null);
 export const selectedPid = signal<number | null>(null);
+export const openConvPid = signal<number | null>(null);
 export const detail = signal<PaperDetail | null>(null);
 export const detailLoading = signal(false);
 export const discoverOpen = signal(false);

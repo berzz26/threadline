@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { fly, select, showLinks } from "../actions";
 import { api, fmt, type Brief, type PaperDetail } from "../api";
-import { paperLinks } from "../paperLinks";
 import * as S from "../state";
 import { Histogram } from "./Histogram";
 import { Icon } from "./icons";
@@ -224,11 +223,12 @@ function DetailBody({ d }: { d: PaperDetail }) {
         <div class="venue">{[p.venue, p.date ?? p.year].filter(Boolean).join(" · ")}</div>
 
         <div class="links" role="group" aria-label="Conversation links">
-          {paperLinks(p).map(({ href, label, title }) => (
-            <a key={href} href={href} title={title} target="_blank" rel="noopener noreferrer">
-              {label} <span aria-hidden="true">↗</span>
-            </a>
-          ))}
+          <button
+            class={`conv-open-btn${S.openConvPid.value === p.pid ? " on" : ""}`}
+            onClick={() => (S.openConvPid.value = S.openConvPid.value === p.pid ? null : p.pid)}
+          >
+            {S.openConvPid.value === p.pid ? "Close conversation" : "Open conversation"}
+          </button>
         </div>
 
         <div class="tiles">

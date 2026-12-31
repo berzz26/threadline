@@ -6,38 +6,26 @@ import * as S from "../state";
 import { Histogram } from "./Histogram";
 import { Icon } from "./icons";
 
-/** A few words on the shape of a paper's citation curve. */
+/** A few words on how often this conversation's context resurfaced later. */
 function insight(d: PaperDetail, lastYear: number) {
   const p = d.paper;
   const age = lastYear - p.year;
   const recent = Math.round((p.recent / 255) * 100);
   const yrs = (n: number) => `${n || 1} ${n <= 1 ? "year" : "years"}`;
-  if (p.cites < 10 || p.half === 255) return null;
-  if (age >= 8 && recent >= 40)
+  if (d.cited.total === 0) return null;
+  if (age >= 1 && recent >= 40)
     return (
       <>
-        <b>Still rising</b> · {recent}% of its citations in the last 3 years
+        <b>Active context</b> · {recent}% of related chats are recent
       </>
     );
-  if (p.peak !== 255 && p.peak >= 15 && age >= 20)
+  if (p.half !== 255 && p.half >= 1)
     return (
       <>
-        <b>Slow burn</b> · busiest {p.peak} years after publication
+        <b>Revisited later</b> · context resurfaced over {yrs(p.half)}
       </>
     );
-  if (age >= 12 && p.half <= 4)
-    return (
-      <>
-        <b>Fast burn</b> · half its citations within {yrs(p.half)}
-      </>
-    );
-  if (age >= 15 && recent >= 20)
-    return (
-      <>
-        <b>Enduring</b> · {recent}% of its citations in the last 3 years
-      </>
-    );
-  return <>Half its citations within {yrs(p.half)}</>;
+  return <>Linked to {fmt.int(d.cited.total)} later conversations</>;
 }
 
 function PaperRow({ r }: { r: Brief }) {
@@ -90,7 +78,7 @@ function Links({ d }: { d: PaperDetail }) {
       if (current.current === pid) setBusy(false);
     }
   };
-  const onMap = d.cited.total > 0 && d.cited.total < d.paper.cites * 0.9 ? `${fmt.int(d.cited.total)} of its ${fmt.int(d.paper.cites)} citations are from papers on this map` : undefined;
+  const onMap = d.cited.total > 0 ? `${fmt.int(d.cited.total)} later conversations share context with this thread` : undefined;
   return (
     <div class="section">
       <div class="tabs" role="tablist">
@@ -105,10 +93,10 @@ function Links({ d }: { d: PaperDetail }) {
           role="tab"
           data-tab="lineage"
           aria-selected={tab === "lineage"}
-          title="The most cited work it builds on, four generations back, and the most cited work that builds on it"
+          title="The most closely related earlier and later conversations across multiple hops"
           onClick={() => pick("lineage")}
         >
-          Lineage
+          Context chain
         </button>
       </div>
       {lineage ? (
@@ -235,7 +223,7 @@ function DetailBody({ d }: { d: PaperDetail }) {
         </div>
         <div class="venue">{[p.venue, p.date ?? p.year].filter(Boolean).join(" · ")}</div>
 
-        <div class="links" role="group" aria-label="Paper links">
+        <div class="links" role="group" aria-label="Conversation links">
           {paperLinks(p).map(({ href, label, title }) => (
             <a key={href} href={href} title={title} target="_blank" rel="noopener noreferrer">
               {label} <span aria-hidden="true">↗</span>

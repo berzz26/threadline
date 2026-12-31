@@ -76,7 +76,7 @@ export function Search() {
           placeholder="Search"
           spellcheck={false}
           autocomplete="off"
-          aria-label="Search papers by title, author or DOI"
+          aria-label="Search conversations by title, prompt, or model"
           onInput={(e) => {
             setQ((e.target as HTMLInputElement).value);
             setOpen(true);

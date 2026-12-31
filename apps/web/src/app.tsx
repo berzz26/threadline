@@ -13,7 +13,7 @@ import { Icon } from "./ui/icons";
 import { Search } from "./ui/Search";
 import { Select } from "./ui/Select";
 
-const RANGES = [0, 20, 10, 5]; // years back from today; 0 = all of time
+const RANGES = [0, 3, 2, 1]; // years back from today; 0 = all years
 const COLOR_MODES = Object.keys(MODES) as ColorMode[];
 
 /** Position the shared sliding highlight by segment, independent of button width. */
@@ -44,7 +44,7 @@ function SizeKey() {
   // the largest round number whose dot still fits the key, and the two decades under it
   const top = [100000, 10000, 1000, 100].find((c) => radius(c, boost) <= 10.5) ?? 100;
   return (
-    <div class="sizes" data-tip="Size: citations · Hollow: no longer cited" data-tip-pos="bottom">
+    <div class="sizes" data-tip="Size: word count · Hollow: fewer recent follow-ups" data-tip-pos="bottom">
       {[top / 100, top / 10, top].map((c) => (
         <span key={c}>
           <Glyph cites={c} boost={boost} />
@@ -363,7 +363,7 @@ function About() {
             <circle cx="33" cy="13" r="9" fill="currentColor" stroke="none" />
           </>,
           "Each dot",
-          "is a paper. Bigger dots have more citations.",
+          "is a conversation. Bigger dots have more words.",
         )}
         {row(
           <>
@@ -372,7 +372,7 @@ function About() {
             <circle cx="33" cy="13" r="5.500" fill="currentColor" stroke="none" />
           </>,
           "Fuller dots",
-          `are still cited at their usual pace. As citations slow, the center fades.${glow ? " A glow marks a rising citation rate." : ""}`,
+          `keep sparking newer related chats. Faded dots were mostly one-off threads.${glow ? " A glow marks ongoing context." : ""}`,
         )}
         {row(
           <>
@@ -380,7 +380,7 @@ function About() {
             <path d="M6 22h6M6 15h4M6 8h6" opacity="0.5" />
           </>,
           "Up",
-          "is newer. Recent decades get more room.",
+          "is newer. Recent years get more room.",
         )}
         {S.lens.value !== "field" &&
           row(
@@ -399,7 +399,7 @@ function About() {
             <path d="M15.500 13h14M15.500 10.500v5M29.500 10.500v5" />
           </>,
           "Stream width",
-          "shows the field's share of papers that year. Highly cited papers count for more.",
+          "shows that topic's share of your conversations each year.",
         )}
         {tide && row(
           <g stroke="var(--accent)">
@@ -416,7 +416,7 @@ function About() {
             <path d="M12 13h8M24 13h8" stroke-dasharray="1 3" />
           </>,
           "Side by side:",
-          "fields that cite each other.",
+          "topics whose conversations share the most context.",
         )}
         {row(
           <>
@@ -425,7 +425,7 @@ function About() {
             <path d="M30 7.500C30 16 13 10 13 17.500" />
           </>,
           "Line",
-          "a citation, from a paper down to what it cites.",
+          "a context link, from a conversation down to related earlier ones.",
         )}
         {row(
           <>
@@ -457,8 +457,7 @@ function About() {
         {key("[ ]", "map style")}
       </ul>
       <p class="about-foot">
-        {fmt.int(m.papers)} papers · {fmt.int(m.edges)} citations ·{" "}
-        <a href="https://openalex.org" target="_blank" rel="noreferrer">OpenAlex</a>, Oct 2026
+        {fmt.int(m.papers)} conversations · {fmt.int(m.edges)} context links · local ChatGPT export
       </p>
       </div>
     </div>
@@ -477,7 +476,7 @@ function Unseen() {
     <div
       class="unseen"
       tabIndex={0}
-      data-tip={`${fmt.int(info.shown)} papers drawn. About ${fmt.int(info.hidden)} more in view have no dot: zoom in to see them.`}
+      data-tip={`${fmt.int(info.shown)} conversations drawn. About ${fmt.int(info.hidden)} more in view: zoom in to see them.`}
       data-tip-pos="bottom"
     >
       {fmt.compact(info.hidden)} hidden

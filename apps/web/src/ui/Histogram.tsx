@@ -77,7 +77,7 @@ export function Histogram({ years, counts, from, to }: Props) {
             <thead>
               <tr>
                 <th>Year</th>
-                <th>Citations</th>
+                <th>Related chats</th>
               </tr>
             </thead>
             <tbody>
@@ -95,7 +95,7 @@ export function Histogram({ years, counts, from, to }: Props) {
         </div>
       ) : (
         <div class="chart" onPointerLeave={() => setHot(null)}>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Citations per year, ${data[0].year} to ${to}. Peak ${fmt.int(data[peak].n)} in ${data[peak].year}.`}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Related conversations per year, ${data[0].year} to ${to}. Peak ${fmt.int(data[peak].n)} in ${data[peak].year}.`}>
             <defs>
               <linearGradient id="citation-bars" x1="0%" x2="0%" y1="0%" y2="100%">
                 <stop offset="0%" stop-color="var(--bar)" />

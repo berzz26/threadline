@@ -55,11 +55,11 @@ const norm = (s: string) =>
 
 
 const LISTS: Record<string, { title: string; blurb: string }> = {
-  top: { title: "Most cited", blurb: "The landmarks: papers with the most citations of all time." },
-  hot: { title: "Hot right now", blurb: "Most citations received in the last three years." },
-  enduring: { title: "Slow burns", blurb: "Took 15 years or more to collect half of their citations, and kept going." },
-  classic: { title: "Classics still in use", blurb: "At least 25 years old, with a quarter or more of all citations arriving in the last three years." },
-  flash: { title: "Fast burns", blurb: "Collected half of their citations within three years, then faded." },
+  top: { title: "Longest", blurb: "Your deepest, longest conversations by total word count." },
+  hot: { title: "Active", blurb: "Conversations with the most recent related follow-ups." },
+  enduring: { title: "Long-lived", blurb: "Threads whose context kept resurfacing across later years." },
+  classic: { title: "Revisited", blurb: "Older conversations that still connect to recent threads." },
+  flash: { title: "One-off", blurb: "Conversations mostly contained to the year they happened." },
 };
 
 const MAX_POINTS = 1500; // neighbours returned with coordinates, for drawing links
@@ -330,9 +330,9 @@ async function openCorpus(name: string, DATA: string) {
       } else {
         const test: Record<string, (p: number) => boolean> = {
           top: () => true,
-          enduring: (p) => HALF[p] >= 15 && HALF[p] !== 255,
-          classic: (p) => last - YEAR[p] >= 25 && RECENT[p] >= 64,
-          flash: (p) => HALF[p] <= 3 && last - YEAR[p] >= 12 && RECENT[p] <= 20 && CITES[p] >= 300 && !BOOKISH.has(p) && headStart(p) < 0.12,
+          enduring: (p) => HALF[p] >= 1 && HALF[p] !== 255,
+          classic: (p) => last - YEAR[p] >= 1 && RECENT[p] >= 80,
+          flash: (p) => HALF[p] === 0 && last - YEAR[p] >= 1 && RECENT[p] <= 30 && CITES[p] >= 100,
         };
         const t = test[kind] ?? test.top;
         for (let p = 0; p < N && pids.length < limit && CITES[p] >= 20; p++) if (ok(p) && t(p)) pids.push(p);

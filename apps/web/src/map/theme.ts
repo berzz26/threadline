@@ -153,28 +153,28 @@ export function rgba(hex: string, a: number) {
 
 export type ColorMode = "area" | "halflife" | "recent" | "pace";
 
-/** How each colour mode reads a paper; shared by the legend and the tooltips. */
+/** How each colour mode reads a conversation; shared by the legend and the tooltips. */
 export const MODES: Record<ColorMode, { label: string; hint: string; lo: string; mid: string; hi: string }> = {
-  area: { label: "Colour: research area", hint: "Colour shows which part of the field a paper belongs to.", lo: "", mid: "", hi: "" },
+  area: { label: "Colour: topic", hint: "Colour shows which topic cluster a conversation belongs to.", lo: "", mid: "", hi: "" },
   halflife: {
-    label: "Colour: burst or long life",
-    hint: "Where in a paper's life its citations came. Warm: most arrived early, then it faded. Grey: typical. Cool: they kept arriving late into its life.",
-    lo: "burst",
+    label: "Colour: one-off or revisited",
+    hint: "Whether related chats happened right away or resurfaced across later years. Warm: mostly one-off. Cool: revisited later.",
+    lo: "one-off",
     mid: "",
-    hi: "long life",
+    hi: "revisited",
   },
   recent: {
-    label: "Colour: still cited today",
-    hint: "Share of a paper's citations that arrived in the last three years. A bright dot far down the map is an old paper still in active use.",
+    label: "Colour: recent context",
+    hint: "Share of related conversations that happened recently. A bright dot lower down is an older chat still feeding newer ones.",
     lo: "0%",
-    mid: "cited in the last 3 years",
+    mid: "recent follow-ups",
     hi: "60%",
   },
   pace: {
-    label: "Colour: citations per year",
-    hint: "Average citations per year since publication, so recent papers can be compared with old ones.",
+    label: "Colour: words per year",
+    hint: "Conversation size relative to age, helping compare deep threads across years.",
     lo: "3",
-    mid: "citations a year",
+    mid: "words / yr",
     hi: "3K",
   },
 };

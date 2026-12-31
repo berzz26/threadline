@@ -9,21 +9,15 @@ import { Select } from "./Select";
 type Kind = ListKind | "view";
 const ORDER: Kind[] = ["top", "hot", "classic", "enduring", "flash", "view"];
 /** short names for the lists; the longer description is the chip's tooltip */
-const NAME: Record<Kind, string> = { top: "Most cited", hot: "Hot", classic: "Classics", enduring: "Slow burns", flash: "Fast burns", view: "In view" };
+const NAME: Record<Kind, string> = { top: "Longest", hot: "Active", classic: "Revisited", enduring: "Long-lived", flash: "One-off", view: "In view" };
 
-function note(kind: Kind, r: { cites: number; recent: number; half: number; year: number }, lastYear: number, hist?: number[]) {
+function note(kind: Kind, r: { cites: number; recent: number; half: number; year: number }, lastYear: number, _hist?: number[]) {
   const recent = Math.round((r.recent / 255) * 100);
-  if (kind === "flash" && hist && hist.length > 2) {
-    // when it peaked says more than "within 3 years" on every row
-    let peak = 1;
-    for (let i = 2; i < hist.length; i++) if (hist[i] > hist[peak]) peak = i;
-    return `peaked ${hist[0] + peak - 1} · ${recent}% of cites since ${lastYear - 2}`;
-  }
-  if (kind === "hot") return `${fmt.compact(Math.round((r.cites * r.recent) / 255))} since ${lastYear - 2}`;
-  if (kind === "classic") return `${recent}% of cites since ${lastYear - 2}`;
-  if (kind === "enduring") return `half its cites took ${r.half} years`;
-  if (kind === "flash") return `half of its citations within ${r.half || 1} ${r.half <= 1 ? "year" : "years"}`;
-  return `${fmt.compact(Math.round(r.cites / Math.max(1, lastYear + 1 - r.year)))} per year`;
+  if (kind === "hot") return `${recent}% recent follow-ups`;
+  if (kind === "classic") return `${recent}% recent context`;
+  if (kind === "enduring") return `resurfaced over ${r.half || 1} ${r.half <= 1 ? "year" : "years"}`;
+  if (kind === "flash") return `mostly in ${r.year}`;
+  return `${fmt.compact(r.cites)} words`;
 }
 
 export function Discover() {
@@ -67,7 +61,7 @@ export function Discover() {
 
   const groups = [...m.groups].sort((a, b) => a.slot - b.slot);
   return (
-    <aside class="detail panel" aria-label="Discover papers">
+    <aside class="detail panel" aria-label="Discover conversations">
       <div class="detail-scroll">
         <div class="detail-head">
           <h2 style={{ margin: 0 }}>Discover</h2>
@@ -83,7 +77,7 @@ export function Discover() {
               data-kind={k}
               aria-selected={k === kind}
               class={`chip${k === kind ? " on" : ""}`}
-              title={k === "view" ? "The most cited papers on screen right now; it follows the map." : data?.kinds[k]?.blurb}
+              title={k === "view" ? "The longest conversations on screen right now; it follows the map." : data?.kinds[k]?.blurb}
               onClick={() => setKind(k)}
             >
               {NAME[k]}
@@ -93,7 +87,7 @@ export function Discover() {
         {kind === "view" && <InView lastYear={m.lastYear} />}
         {kind !== "view" && <>
         <Select
-          label="Research area"
+          label="Topic"
           value={group === null ? -1 : group}
           options={[{ value: -1, label: `All of ${m.label.toLowerCase()}` }, ...groups.map((g) => ({ value: g.id, label: g.name }))]}
           onChange={(v) => setGroup(v === -1 ? null : v)}
@@ -177,7 +171,7 @@ function InView({ lastYear }: { lastYear: number }) {
             </span>
           </button>
         ))}
-        {v.top.length === 0 && <p class="insight">No papers in view.</p>}
+        {v.top.length === 0 && <p class="insight">No conversations in view.</p>}
       </div>
     </>
   );
@@ -197,7 +191,7 @@ export function Spark({ hist, from, to }: { hist?: number[]; from: number; to: n
   const pts: string[] = [];
   for (let y = start; y <= to; y++) pts.push(`${(((y - start) / Math.max(1, n - 1)) * W).toFixed(1)},${(H - 1 - (v(y) / max) * (H - 2)).toFixed(1)}`);
   return (
-    <svg class="spark" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Citations per year since publication">
+    <svg class="spark" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Related conversations per year">
       <path d={`M0,${H}L${pts.join("L")}L${W},${H}Z`} fill="var(--bar)" fill-opacity="0.22" />
       <path d={`M${pts.join("L")}`} fill="none" stroke="var(--bar)" stroke-width="1.4" stroke-linejoin="round" />
     </svg>

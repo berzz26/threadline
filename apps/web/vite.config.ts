@@ -5,6 +5,6 @@ import { defineConfig } from "vite";
 const api = process.env.PAPERS_API ?? "http://localhost:4600";
 export default defineConfig({
   plugins: [preact()],
-  server: { port: 4610, strictPort: true, proxy: { "/api": api, "/tiles": api, "/m": api, "/lens": api } },
+  server: { port: 4610, strictPort: true, proxy: { "/api": api, "/tiles": api, "/m": api, "/lens": api, "/mcp": api } },
   build: { target: "es2022", sourcemap: true },
 });

@@ -20,7 +20,7 @@ OpenAI's export gives you a static zip file that sits untouched on disk. Keyword
 **threadline** fixes that without sending your archive to a third-party SaaS:
 
 1. **See your memory** — every conversation is placed by time and semantic topic stream, sized by depth (word count), and linked to related earlier/later chats.
-2. **Ask with proof** — a built-in **Gemini 2.5 Flash** chatbot searches and reads your real conversations, answers your question, and visually highlights every tool call and source right on the map.
+2. **Ask with proof** — a full-screen **Ask** workspace powered by **Gemini (`gemini-3.5-flash-lite`)** with an Explore card grid, `@` conversation references, saved history, live SSE tool tracing, and one-click **Show on map** pinning.
 3. **Reuse across models** — a stateless **MCP server** (both Streamable HTTP and `stdio`) exposes the exact same search, read, and graph tools to Gemini CLI, Claude Desktop, Cursor, and remote agents.
 
 ---
@@ -29,7 +29,7 @@ OpenAI's export gives you a static zip file that sits untouched on disk. Keyword
 
 - **WebGL2 Stream Atlas UI** — smooth pan/zoom over thousands of conversations, **Atlas** and **Tide** styles (`[` / `]`), dark/light mode, topic filtering, time-range presets (`All` / `3y` / `2y` / `1y`), and arrangement lenses (`topic`, `words`, `recent`, `revisited`).
 - **In-Page Conversation Reader** — click **Open conversation** to read the full formatted transcript (User/Assistant cards, code blocks, copy markdown) in a matching left-hand glass panel.
-- **Built-in Gemini 2.5 Flash Chatbot (`Ask`)** — grounded strictly in your archive using function calling, showing a collapsible step-by-step **Trace** timeline, **Show on map** pinning, and clickable source pills that open the exact transcript on the left.
+- **Full-Screen Ask Workspace (`Ask`)** — dedicated recall screen with a sidebar of saved chats (`localStorage`), **Explore / History** tabs, masonry conversation cards, `@` conversation references, live SSE step-by-step **Trace** timeline, right-hand transcript drawer, and **Show on map** pinning.
 - **Dual-Transport MCP Server** — zero-dependency JSON-RPC 2.0 server exposing **5 tools** and **conversation resources** over both `POST /mcp` (Streamable HTTP) and `stdio`.
 - **Fast & Local-First** — SQLite **FTS5** full-text search, memory-mapped CSR similarity graphs, gzipped `PTL2` quadtree tiles, and no external database required.
 

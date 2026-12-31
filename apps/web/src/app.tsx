@@ -7,7 +7,7 @@ import { STYLE_IDS, STYLE_OPTIONS } from "./map/styles";
 import { radius } from "./map/view";
 import { MODES, themeOf, type ColorMode } from "./map/theme";
 import * as S from "./state";
-import { ChatPanel } from "./ui/ChatPanel";
+import { AskScreen } from "./ask/AskScreen";
 import { ConversationPanel } from "./ui/ConversationPanel";
 import { Detail } from "./ui/Detail";
 import { Discover } from "./ui/Discover";
@@ -551,6 +551,8 @@ export function App() {
           S.showEdges.value = url.edges;
           S.showLabels.value = url.labels;
           S.showNames.value = url.names;
+          if (url.view === "ask") S.appView.value = "ask";
+          if (url.chat) S.activeChatId.value = url.chat;
         }
         const el = (root.current = document.createElement("div"));
         el.className = first ? "map" : "map arriving";
@@ -623,8 +625,8 @@ export function App() {
     S.map.value?.setOptions({ mode: S.mode.value, mask: S.mask.value, edges: S.showEdges.value, labels: S.showLabels.value, names: S.showNames.value, flow: S.flow.value });
   }, [S.map.value, S.mode.value, S.mask.value, S.showEdges.value, S.showLabels.value, S.showNames.value, S.flow.value]);
 
-  // One panel at a time floats over the right of the map: chat, detail, or discover.
-  const pane = S.chatOpen.value ? "chat" : S.selectedPid.value !== null ? "detail" : S.discoverOpen.value ? "discover" : null;
+  // One panel at a time floats over the right of the map: detail, or discover.
+  const pane = S.selectedPid.value !== null ? "detail" : S.discoverOpen.value ? "discover" : null;
   // picking a paper puts the guide away
   useEffect(() => {
     if (S.selectedPid.value !== null) S.guide.value = "closed";
@@ -672,6 +674,7 @@ export function App() {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (S.appView.value === "ask") return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? "")) return;
       const m = S.map.value;
       if (!m || e.metaKey || e.ctrlKey) return;
@@ -751,7 +754,6 @@ export function App() {
                 onClick={() => {
                   const show = pane !== "discover";
                   S.guide.value = "closed";
-                  S.chatOpen.value = false;
                   S.discoverOpen.value = show;
                   if (show) select(null);
                 }}
@@ -759,16 +761,15 @@ export function App() {
                 <Icon name="discover" size={16} />
               </button>
               <button
-                class={`pill${pane === "chat" ? " on" : ""}`}
-                aria-pressed={pane === "chat"}
-                aria-label="Ask Gemini about your conversations"
+                class={`pill${S.appView.value === "ask" ? " on" : ""}`}
+                aria-pressed={S.appView.value === "ask"}
+                aria-label="Open full-screen Ask workspace"
                 data-tip="Ask"
                 data-tip-pos="bottom"
                 onClick={() => {
-                  const show = pane !== "chat";
                   S.guide.value = "closed";
-                  S.discoverOpen.value = false;
-                  S.chatOpen.value = show;
+                  S.appView.value = S.appView.value === "ask" ? "map" : "ask";
+                  syncUrl();
                 }}
               >
                 <Icon name="chat" size={15} />
@@ -791,11 +792,12 @@ export function App() {
         {ready && <Tooltip />}
         {ready && S.openConvPid.value !== null && <ConversationPanel />}
         {ready && pane && (
-          <div class={`pane${pane === "chat" ? " pane-tall" : ""}`} ref={paneEl}>
-            {pane === "chat" ? <ChatPanel /> : pane === "detail" ? <Detail /> : <Discover key={S.meta.value!.name} />}
+          <div class="pane" ref={paneEl}>
+            {pane === "detail" ? <Detail /> : <Discover key={S.meta.value!.name} />}
           </div>
         )}
       </main>
+      {ready && S.appView.value === "ask" && <AskScreen />}
     </div>
   );
 }

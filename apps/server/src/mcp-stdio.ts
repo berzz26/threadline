@@ -1,0 +1,40 @@
+// Standalone MCP stdio transport for local AI clients (Gemini CLI, Claude Desktop, Cursor, etc.).
+// Diagnostics go strictly to stderr so stdout remains pure newline-delimited JSON-RPC.
+import { createInterface } from "node:readline";
+import { openCorpus, scanMaps } from "./corpus";
+import { handleMcpMessage } from "./mcp";
+
+const available = scanMaps();
+if (!available.size) {
+  console.error("threadline MCP: no baked maps found under data/build/. Run `make bake` first.");
+  process.exit(1);
+}
+
+const mapName = process.env.PAPERS_MAP && available.has(process.env.PAPERS_MAP)
+  ? process.env.PAPERS_MAP
+  : available.has("chatgpt")
+    ? "chatgpt"
+    : [...available.keys()][0];
+
+const target = available.get(mapName)!;
+const corpus = await openCorpus(mapName, target.dir, true);
+console.error(`threadline MCP stdio ready (${corpus.N.toLocaleString()} conversations from "${mapName}")`);
+
+const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+for await (const line of rl) {
+  const trimmed = line.trim();
+  if (!trimmed) continue;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }) + "\n");
+    continue;
+  }
+  const reply = await handleMcpMessage(corpus, parsed as any);
+  if (reply !== null) {
+    process.stdout.write(JSON.stringify(reply) + "\n");
+  }
+}
+
+corpus.close();

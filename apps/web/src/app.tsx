@@ -173,10 +173,10 @@ function Flags() {
 
 /** What each arrangement puts left to right. */
 const LENSES: Record<LensId, { label: string; short: string; guide: [string, string] }> = {
-  field: { label: "Arrange by field", short: "field", guide: ["", ""] },
-  cites: { label: "Arrange by citations", short: "citations", guide: ["Right", "is more cited. Zoom in for the less cited."] },
-  now: { label: "Arrange by citations in the last 3 years", short: "cited lately", guide: ["Right", "is cited more lately, whatever its age."] },
-  life: { label: "Arrange by lifespan: early burst to still rising", short: "lifespan", guide: ["Right", "is cited later in its life: still rising. Left: an early burst."] },
+  field: { label: "Arrange by topic", short: "topic", guide: ["", ""] },
+  cites: { label: "Arrange by length", short: "words", guide: ["Right", "is longer (more words). Zoom in for shorter chats."] },
+  now: { label: "Arrange by recent context", short: "recent", guide: ["Right", "has more recent related follow-ups."] },
+  life: { label: "Arrange by lifespan: one-off to revisited", short: "revisited", guide: ["Right", "resurfaced in later years. Left: mostly one-off."] },
 };
 
 /** Choose how the map is arranged. Time stays put; left-to-right changes meaning. */
@@ -265,7 +265,7 @@ function Tooltip() {
       {(h.byline || h.year > 0) && <div class="m">{[h.byline, h.year || null].filter(Boolean).join(" · ")}</div>}
       <div class="s">
         <span>
-          <b>{fmt.int(h.cites)}</b> citations
+          <b>{fmt.int(h.cites)}</b> words
         </span>
         {extra && <span>· {extra}</span>}
       </div>

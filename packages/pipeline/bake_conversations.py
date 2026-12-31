@@ -64,6 +64,8 @@ STOPWORDS = {
     "import", "export", "print", "self", "else", "elif", "try", "except", "for", "while",
     "if", "amp", "quot", "nbsp", "http", "https", "www", "com", "org", "net", "html",
     "will", "make", "made", "take", "keep", "look", "work", "time", "day", "part", "code",
+    "frac", "cite", "turn0search0", "turn0search1", "entity", "div", "box", "cout", "cin",
+    "int", "explain", "run", "chat", "feel", "don",
 }
 
 FM_RE = re.compile(r"^---\n(.*?)\n---\n", re.S)

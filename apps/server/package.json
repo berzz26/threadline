@@ -1,0 +1,14 @@
+{
+  "name": "@chatgpt-mem/server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "bun src/index.ts",
+    "dev": "bun --watch src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@chatgpt-mem/shared": "workspace:*"
+  }
+}

@@ -257,6 +257,40 @@ function api(c: Corpus, req: Request, url: URL, path: string): Response {
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") ?? 30) | 0));
     return json(req, { kinds: LISTS, kind, items: briefs(list(kind, group, from, to, limit), lens) });
   }
+  if (path === "/api/cards") {
+    const q = (url.searchParams.get("q") ?? "").trim();
+    const k = url.searchParams.get("kind") ?? "top";
+    const kind = k in LISTS ? k : "top";
+    const g = url.searchParams.get("group");
+    const group = g !== null && /^\d{1,3}$/.test(g) && meta.groups.some((x: any) => x.id === Number(g)) ? Number(g) : null;
+    const yr = (v: string | null, d: number) => (v !== null && /^\d{4}$/.test(v) ? Math.min(meta.lastYear, Math.max(meta.y0, Number(v))) : d);
+    const from = yr(url.searchParams.get("from"), meta.y0);
+    const to = yr(url.searchParams.get("to"), meta.lastYear);
+    const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) | 0);
+    const limit = Math.min(60, Math.max(1, Number(url.searchParams.get("limit") ?? 24) | 0));
+
+    let ids: number[];
+    if (q) {
+      const hits = search(q, 100, lens);
+      ids = hits
+        .filter((r: any) => (group === null || c.AREA_GROUP[r.area] === group) && r.year >= from && r.year <= to)
+        .map((r: any) => Number(r.pid));
+    } else {
+      ids = list(kind, group, from, to, Math.min(400, offset + limit + 24));
+    }
+    const page = ids.slice(offset, offset + limit);
+    return json(
+      req,
+      {
+        kind,
+        offset,
+        total: ids.length,
+        has_more: offset + page.length < ids.length,
+        items: c.cards(page),
+      },
+      "public, max-age=60",
+    );
+  }
   if (path === "/api/papers") {
     const ids = (url.searchParams.get("pids") ?? "")
       .split(",")
@@ -266,7 +300,10 @@ function api(c: Corpus, req: Request, url: URL, path: string): Response {
       .slice(0, 200);
     return json(req, { items: briefs(ids, lens) });
   }
-  return notFound();
+  return new Response(JSON.stringify({ error: "not found" }), {
+    status: 404,
+    headers: { "content-type": "application/json; charset=utf-8" },
+  });
 }
 
 console.log(`threadline serving ${[...available.keys()].join(", ")} (default: ${DEFAULT}) on http://localhost:${server.port}`);

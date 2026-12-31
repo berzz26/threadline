@@ -148,6 +148,38 @@ export async function openCorpus(name: string, DATA: string, quiet = false) {
   const qByOa = db.query("select pid from papers where oa = ? limit 1");
 
   const BRIEF = "pid, title, authors, n_authors, venue, year, cites, area, x, y, lvl";
+  const CARD = "pid, title, authors, n_authors, venue, year, date, cites, area, x, y, lvl";
+  function cards(pids: ArrayLike<number>) {
+    if (!pids.length) return [];
+    const ids = Array.from(pids, (p) => Number(p) | 0);
+    const rows = db.query(`select ${CARD} from papers where pid in (${ids.join(",")})`).all() as any[];
+    const by = new Map(rows.map((r) => [r.pid, r]));
+    return ids
+      .map((p) => by.get(p))
+      .filter(Boolean)
+      .map((r) => {
+        const parts = r.authors ? String(r.authors).split("; ") : [];
+        const snippet = parts.slice(2).join("; ").trim().slice(0, 180);
+        const areaId = Number(r.area);
+        const groupId = AREA_GROUP[areaId];
+        return {
+          pid: Number(r.pid),
+          title: String(r.title),
+          year: Number(r.year),
+          date: r.date ? String(r.date) : String(r.year),
+          words: Number(r.cites),
+          messages: Number(r.n_authors ?? 0),
+          model: String(r.venue ?? "unknown"),
+          area: areaId,
+          areaName: AREA_NAME.get(areaId) ?? "",
+          groupName: GROUP_NAME.get(groupId) ?? "",
+          snippet,
+          x: Number(r.x),
+          y: Number(r.y),
+          lvl: Number(r.lvl),
+        };
+      });
+  }
   function briefs(pids: ArrayLike<number>, lens: string | null = null) {
     if (!pids.length) return [];
     const list = Array.from(pids, (p) => Number(p) | 0);
@@ -386,6 +418,7 @@ export async function openCorpus(name: string, DATA: string, quiet = false) {
     cited,
     hist,
     briefs,
+    cards,
     search,
     paper,
     lineage,

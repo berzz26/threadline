@@ -1,0 +1,55 @@
+# Private conversation exports & raw archives (NEVER commit)
+/Conversations/
+/Conversations (Copy)/
+/Conversations (Copy).zip
+/Attachments/
+/Index/
+/_source/
+/data/
+*.pdf
+*.zip
+/14,8.md
+
+# Old staging directory (cleaned up during migration)
+/conv-map/
+
+# Generated binaries & databases
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.f64
+*.u32
+*.u16
+*.u8
+*.idx
+*.dat
+*.yr
+*.n
+*.bin
+*.npz
+*.parquet
+*.duckdb
+
+# Dependencies & build outputs
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.log

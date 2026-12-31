@@ -1,6 +1,9 @@
+
 # threadline
 
-**A visual WebGL2 map, Gemini recall chatbot, and local MCP server for your exported ChatGPT history.**
+**A visual WebGL2 map, recall chatbot, and local MCP server for your exported conversations history.**
+
+<img width="580" height="326" alt="threadline-launch-30s" src="https://github.com/user-attachments/assets/a4cb7f77-aceb-45b2-8074-e76347b39586" />
 
 Turn years of dead ChatGPT Markdown/JSON exports into a fast, searchable, local-first memory layer — explore them visually like a stream atlas, ask questions with exact visual traces on the map, and plug the entire archive into **Gemini, Claude, Cursor, or any MCP-compatible AI client**.
 

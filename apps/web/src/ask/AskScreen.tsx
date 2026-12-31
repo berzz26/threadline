@@ -131,6 +131,7 @@ export function AskScreen() {
     let answerText = "";
     let answerModel = "gemini-3.5-flash-lite";
     let sources: ChatSource[] = [];
+    let edges: [number, number][] = [];
 
     try {
       const res = await fetch(`${BASE}/api/chat`, {
@@ -194,6 +195,8 @@ export function AskScreen() {
               answerModel = String(payload.model ?? answerModel);
             } else if (eventName === "sources") {
               sources = Array.isArray(payload) ? payload : [];
+            } else if (eventName === "edges") {
+              edges = Array.isArray(payload) ? payload : [];
             } else if (eventName === "error") {
               throw new Error(String(payload.error ?? "Chat error"));
             }
@@ -209,6 +212,7 @@ export function AskScreen() {
           text: answerText || "No answer returned.",
           trace: collectedTrace,
           sources,
+          edges,
           model: answerModel,
         },
       ];

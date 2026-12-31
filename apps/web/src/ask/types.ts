@@ -35,6 +35,7 @@ export interface ChatTurn {
   text: string;
   trace?: TraceStep[];
   sources?: ChatSource[];
+  edges?: [number, number][];
   pinned?: { pid: number; title: string; area: number }[];
   model?: string;
   error?: boolean;

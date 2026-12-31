@@ -34,7 +34,10 @@ export const openConvPid = signal<number | null>(null);
 export const detail = signal<PaperDetail | null>(null);
 export const detailLoading = signal(false);
 export const discoverOpen = signal(false);
-export const chatOpen = signal(false);
+export const appView = signal<"map" | "ask">("map");
+export const askTab = signal<"explore" | "history">("explore");
+export const activeChatId = signal<string | null>(null);
+export const drawerPid = signal<number | null>(null);
 export const touched = signal(false);
 /** the "last N years" preset in force, until the reader moves the map themselves */
 export const range = signal<number | null>(null);

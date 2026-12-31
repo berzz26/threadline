@@ -165,6 +165,8 @@ export function syncUrl() {
     if (!S.showEdges.value) parts.push("l=0");
     if (!S.showLabels.value) parts.push("t=0");
     if (!S.showNames.value) parts.push("n=0");
+    if (S.appView.value === "ask") parts.push("view=ask");
+    if (S.appView.value === "ask" && S.activeChatId.value) parts.push(`chat=${encodeURIComponent(S.activeChatId.value)}`);
     history.replaceState(null, "", location.pathname + location.search + "#" + parts.join("&"));
   }, 300);
 }
@@ -190,7 +192,21 @@ export function readUrl() {
     edges: h.get("l") !== "0",
     labels: h.get("t") !== "0",
     names: h.get("n") !== "0",
+    view: h.get("view") === "ask" ? ("ask" as const) : ("map" as const),
+    chat: h.get("chat") || null,
   };
+}
+
+export function showTraceOnMap(sources: { pid: number; x: number; y: number; cites: number; title: string }[]) {
+  S.appView.value = "map";
+  S.discoverOpen.value = false;
+  syncUrl();
+  const m = S.map.value;
+  if (!m || !sources.length) return;
+  m.setMarkers(sources.map((s) => ({ pid: s.pid, x: s.x, y: s.y, cites: s.cites, title: s.title })));
+  setTimeout(() => {
+    m.showAll(sources.map((s) => ({ x: s.x, y: s.y })));
+  }, 60);
 }
 
 /**
